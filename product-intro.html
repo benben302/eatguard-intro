@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EatGuard — 照顾自己，不是控制自己</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf5ef;
+    --accent: #f07a5a;
+    --accent-soft: rgba(240,122,90,0.12);
+    --purple: #9b86d4;
+    --purple-soft: #c5b4e8;
+    --green: #7ecb8a;
+    --text: #3d2b1f;
+    --text-soft: #6b5a4e;
+    --text-muted: #9c8b7d;
+    --card: #ffffff;
+    --border: #f0e0d6;
+    --shadow: 0 2px 16px rgba(61,43,31,0.06);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 80px 0 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%; transform: translateX(-50%);
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(240,122,90,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text);
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero .subtitle {
+    font-size: 20px;
+    color: var(--text-soft);
+    font-weight: 400;
+    max-width: 480px;
+    margin: 0 auto 12px;
+  }
+  .hero .tagline {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── Section ── */
+  .section { padding: 56px 0; }
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .section-desc {
+    font-size: 17px;
+    color: var(--text-soft);
+    max-width: 600px;
+    margin-bottom: 36px;
+  }
+
+  /* ── Philosophy cards ── */
+  .phil-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .phil-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .phil-icon { font-size: 32px; margin-bottom: 12px; }
+  .phil-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .phil-card p { font-size: 15px; color: var(--text-soft); line-height: 1.65; }
+
+  /* ── Flow diagram ── */
+  .flow-wrap {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 36px 28px;
+    overflow-x: auto;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    min-width: 900px;
+    justify-content: center;
+  }
+  .flow-node {
+    flex-shrink: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+    position: relative;
+    border: 2px solid transparent;
+  }
+  .flow-node.main { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .flow-node.sub  { background: rgba(155,134,212,0.10); border-color: var(--purple-soft); color: var(--purple); }
+  .flow-node.end  { background: rgba(126,203,138,0.12); border-color: var(--green); color: #5a9e63; }
+  .flow-node .n-emoji { font-size: 22px; }
+  .flow-node .n-label { font-size: 11px; margin-top: 2px; }
+  .flow-arrow { flex-shrink: 0; color: var(--text-muted); font-size: 18px; }
+
+  /* ── Mode cards ── */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .mode-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .mode-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(61,43,31,0.10); }
+  .mode-card.reflect { border-top-color: var(--purple); }
+  .mode-card.interrupt { border-top-color: #e07060; }
+  .mode-emoji { font-size: 36px; margin-bottom: 10px; }
+  .mode-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .mode-time { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+  .mode-card p { font-size: 15px; color: var(--text-soft); line-height: 1.6; }
+  .mode-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-top: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .mode-card.reflect .mode-tag { background: rgba(155,134,212,0.12); color: var(--purple); }
+  .mode-card.interrupt .mode-tag { background: rgba(224,112,96,0.10); color: #c05a4a; }
+
+  /* ── Page detail ── */
+  .page-detail {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .page-num {
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .page-info h4 { font-size: 17px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .page-info .page-url { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-family: monospace; }
+  .page-info p { font-size: 15px; color: var(--text-soft); line-height: 1.65; }
+  .page-info .quote {
+    margin-top: 10px;
+    padding: 10px 16px;
+    background: #fdf5ef;
+    border-left: 3px solid var(--accent);
+    font-size: 14px;
+    color: var(--text-soft);
+    font-style: italic;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .page-detail.special { border-left: 4px solid var(--purple); }
+  .page-detail.special .page-num { background: rgba(155,134,212,0.12); color: var(--purple); }
+
+  /* ── Outcome table ── */
+  .outcome-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .outcome-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .outcome-card .o-icon { font-size: 28px; margin-bottom: 8px; }
+  .outcome-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .outcome-card p { font-size: 14px; color: var(--text-soft); }
+  .outcome-card.relief { border-top: 3px solid var(--green); }
+  .outcome-card.stable { border-top: 3px solid #f0c060; }
+  .outcome-card.surge  { border-top: 3px solid #e07060; }
+
+  /* ── Principles ribbon ── */
+  .principles {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .principle {
+    flex: 1; min-width: 160px; max-width: 200px;
+    text-align: center;
+    padding: 20px 16px;
+  }
+  .principle .p-icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 12px;
+  }
+  .principle h5 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .principle p { font-size: 13px; color: var(--text-soft); }
+
+  /* ── Harm section ── */
+  .harm-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .harm-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .harm-card .hc-icon { font-size: 32px; margin-bottom: 8px; }
+  .harm-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .harm-card p { font-size: 14px; color: var(--text-soft); }
+
+  /* ── Quote block ── */
+  .quote-block {
+    text-align: center;
+    padding: 48px 24px;
+    background: linear-gradient(135deg, rgba(240,122,90,0.06), rgba(155,134,212,0.06));
+    border-radius: var(--radius);
+    margin: 32px 0;
+  }
+  .quote-block .big-q {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .quote-block .big-q-author {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  /* ── Forbidden words ── */
+  .forbidden-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .forbidden-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: rgba(240,122,90,0.08);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+  .forbidden-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-soft);
+  }
+  .forbidden-table .ok { color: #5a9e63; }
+
+  /* ── Stats section ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-num { font-size: 32px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 48px 0 64px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .footer .divider {
+    width: 60px; height: 3px;
+    background: var(--accent);
+    margin: 0 auto 20px;
+    border-radius: 2px;
+    opacity: 0.4;
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 36px; }
+    .section-title { font-size: 26px; }
+    .page-detail { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════ Hero ════════════ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">微信小程序</div>
+    <h1>Eat<span>Guard</span></h1>
+    <p class="subtitle">每一次打开，都是你在照顾自己。</p>
+    <p class="tagline">照顾，不是控制。</p>
+  </div>
+</section>
+
+<!-- ════════════ 核心理念 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">核心理念</div>
+    <h2 class="section-title">为什么是「照顾」而不是「控制」？</h2>
+    <p class="section-desc">
+      控制意味着有对立面——控制住了 = 成功，没控制住 = 失败。这个框架本身会强化羞耻感。<br>
+      EatGuard 选择了另一条路：每一次打开这个 app，都是用户在照顾自己。不管最后吃了还是没吃，这个事实不变。
+    </p>
+
+    <div class="phil-grid">
+      <div class="phil-card">
+        <div class="phil-icon">🧘</div>
+        <h3>平静，不激励</h3>
+        <p>不说「加油」「你可以的」。系统是陪伴者，不是教练。不在用户已经脆弱的时候再施加外部压力。</p>
+      </div>
+      <div class="phil-card">
+        <div class="phil-icon">🎯</div>
+        <h3>具体，不泛泛</h3>
+        <p>「你给自己创造了 3 分钟」比「你做得很好」有力。把成就感锚定在具体行为上，而不是标签式的夸奖。</p>
+      </div>
+      <div class="phil-card">
+        <div class="phil-icon">🤝</div>
+        <h3>陪伴，不教导</h3>
+        <p>系统不说「你应该…」。胃的紧绷有时候不是饿，是压力。我们只提供觉察的角度，不替用户做判断。</p>
+      </div>
+      <div class="phil-card">
+        <div class="phil-icon">🛡️</div>
+        <h3>无评判，永远</h3>
+        <p>没有「成功次数」vs「失败次数」。每一个记录都是「你照顾自己的时刻」，包括降低伤害模式的选择。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 产品流程总览 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">产品流程</div>
+    <h2 class="section-title">一次完整的干预旅程</h2>
+    <p class="section-desc">从打开 app 到完成一次照顾自己的完整路径，每一步都在帮用户创造「暂停」的空间。</p>
+
+    <div class="flow-wrap">
+      <div class="flow-row">
+        <div class="flow-node main"><span class="n-emoji">🏠</span><span class="n-label">首页</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node main"><span class="n-emoji">🔍</span><span class="n-label">触发器</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node main"><span class="n-emoji">🎯</span><span class="n-label">分类</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node main"><span class="n-emoji">📊</span><span class="n-label">S₀ 测量</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node sub"><span class="n-emoji">🧠</span><span class="n-label">情绪</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node sub"><span class="n-emoji">🫀</span><span class="n-label">身体</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node main"><span class="n-emoji">⏱️</span><span class="n-label">计时干预</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node main"><span class="n-emoji">📊</span><span class="n-label">S₁ 测量</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node end"><span class="n-emoji">✨</span><span class="n-label">结果</span></div>
+      </div>
+    </div>
+    <p style="text-align:center; margin-top:16px; font-size:13px; color:var(--text-muted);">
+      * 情绪/身体定位仅在「情绪观察模式」中出现，其余模式直接从 S₀ 进入计时干预
+    </p>
+  </div>
+</section>
+
+<!-- ════════════ 页面详解 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">页面详解</div>
+    <h2 class="section-title">10 个页面，一条完整的照顾路径</h2>
+    <p class="section-desc">每个页面都有明确的目标和语言约束，确保用户在整个流程中感受到的是陪伴而非评判。</p>
+
+    <!-- 首页 -->
+    <div class="page-detail">
+      <div class="page-num">1</div>
+      <div class="page-info">
+        <h4>首页 · Home</h4>
+        <div class="page-url">pages/home/home</div>
+        <p>用户打开 app 看到的第一屏。中心是一个脉冲光环，环绕着「现在这一刻 / 很想吃？」。底部是「急救」按钮和一行提示：「你不需要忍住，只需要先暂停一下。」</p>
+        <div class="quote">目标：制造安全感，不制造压力。每次进入都重置全局状态，让每一次都是新的开始。</div>
+      </div>
+    </div>
+
+    <!-- 触发器 -->
+    <div class="page-detail">
+      <div class="page-num">2</div>
+      <div class="page-info">
+        <h4>触发器识别 · Trigger</h4>
+        <div class="page-url">pages/trigger/trigger</div>
+        <p>询问用户「身边有零食或外卖吗？」——不是要用户克制，而是先关掉启动器。如果选择「有」，会引导用户做一个小动作：把食物移出视线，走开 3 步。</p>
+        <div class="quote">关键设计：不是命令「不许吃」，而是引导一个物理上的微动作，打断自动化反应链条。</div>
+      </div>
+    </div>
+
+    <!-- 分类 -->
+    <div class="page-detail">
+      <div class="page-num">3</div>
+      <div class="page-info">
+        <h4>冲动分类 · Classify</h4>
+        <div class="page-url">pages/classify/classify</div>
+        <p>将用户的冲动分为三种类型，每种对应不同的干预策略：</p>
+        <p style="margin-top:8px;">
+          🫥 <strong>注意力空虚</strong> — 没什么事做，空空的，注意力没有着落<br>
+          🌊 <strong>情绪驱动</strong> — 情绪很满，说不清楚，需要梳理感受<br>
+          ⏸ <strong>即将行动</strong> — 快要动手了 / 已经开始了，需要立即暂停
+        </p>
+      </div>
+    </div>
+
+    <!-- S0 -->
+    <div class="page-detail">
+      <div class="page-num">4</div>
+      <div class="page-info">
+        <h4>冲动测量 S₀ · 基线测量</h4>
+        <div class="page-url">pages/s0/s0</div>
+        <p>用一个 0-10 的滑块，让用户在干预前评估自己的冲动强度。默认值设为 5，降低操作门槛。根据前一步的分类结果，决定接下来走哪条路径。</p>
+      </div>
+    </div>
+
+    <!-- 情绪 + 身体 (REFLECT 路径) -->
+    <div class="page-detail special">
+      <div class="page-num">5a</div>
+      <div class="page-info">
+        <h4>情绪定位 · Emotion <span style="font-size:12px;color:var(--purple);font-weight:400;">— 情绪观察路径专属</span></h4>
+        <div class="page-url">pages/emotion/emotion</div>
+        <p>提供 6 种情绪标签：焦虑 😰 / 空虚 🫥 / 烦 😤 / 累 😩 / 失望 😔 / 说不清楚 🌀。用户选择最能描述当下感受的情绪。</p>
+        <div class="quote">情绪常住在身体的某个角落。下一步，我们去找到它。</div>
+      </div>
+    </div>
+
+    <div class="page-detail special">
+      <div class="page-num">5b</div>
+      <div class="page-info">
+        <h4>身体定位 · Body <span style="font-size:12px;color:var(--purple);font-weight:400;">— 情绪观察路径专属</span></h4>
+        <div class="page-url">pages/body/body</div>
+        <p>展示一个人体轮廓图，让用户点选情绪在身体中的位置：头 / 喉咙 / 胸口 / 胃 / 全身。每个部位都有对应的引导语。例如选择「胃」时，会显示：「胃的紧绷感，常常不是饿，是压力。」</p>
+      </div>
+    </div>
+
+    <!-- 计时页 -->
+    <div class="page-detail">
+      <div class="page-num">6</div>
+      <div class="page-info">
+        <h4>计时干预 · Timer — 核心干预页</h4>
+        <div class="page-url">pages/timer/timer</div>
+        <p>根据冲动类型提供三种不同的干预体验（详见下方「三种干预模式」）。全程不出现「吃」「冲动」「忍耐」等词汇，让用户完全活在任务的世界里。</p>
+      </div>
+    </div>
+
+    <!-- S1 -->
+    <div class="page-detail">
+      <div class="page-num">7</div>
+      <div class="page-info">
+        <h4>干预后测量 S₁ · 效果评估</h4>
+        <div class="page-url">pages/s1/s1</div>
+        <p>再次用滑块评估冲动强度，默认值与前一次 S₀ 相同。提示语：「不需要完美，只要真实。」</p>
+      </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="page-detail">
+      <div class="page-num">8</div>
+      <div class="page-info">
+        <h4>结果页 · Result</h4>
+        <div class="page-url">pages/result/result</div>
+        <p>根据 S₁ 与 S₀ 的对比，显示三种不同的结果。展示干预方式和冲动变化数据作为「成就卡」。提供多个后续操作：结束、再做一次、查看记录，或在冲动变强时推荐中断模式。</p>
+      </div>
+    </div>
+
+    <!-- 降低伤害 -->
+    <div class="page-detail">
+      <div class="page-num">9</div>
+      <div class="page-info">
+        <h4>降低伤害模式 · Harm Reduction</h4>
+        <div class="page-url">pages/harm/harm</div>
+        <p>当用户已经决定要吃时，提供三道防线：装盘吃（坐下来有意识地吃）、10 分钟计时（设定边界）、吃完复位（刷牙 / 洗脸 / 走 5 分钟）。核心理念：「有意识地吃，比无意识地压制更诚实。」</p>
+      </div>
+    </div>
+
+    <!-- 历史 -->
+    <div class="page-detail">
+      <div class="page-num">10</div>
+      <div class="page-info">
+        <h4>历史记录 · History</h4>
+        <div class="page-url">pages/history/history</div>
+        <p>展示「你照顾自己的证据」。包含北极星指标（闭环完成率、有效干预率、平均下降值）、干预方式分布、时段分布、情绪与身体信号统计、7 天趋势图以及今日时间线。不计算失败次数或成功率。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 三种干预模式 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">核心机制</div>
+    <h2 class="section-title">三种干预模式</h2>
+    <p class="section-desc">根据用户在「分类」页的选择，匹配合适的干预策略。每种模式有不同的时长、交互方式和认知任务。</p>
+
+    <div class="mode-grid">
+      <div class="mode-card">
+        <div class="mode-emoji">🫥</div>
+        <h3>注意力填充 · VOID</h3>
+        <div class="mode-time">180 秒 · 空间想象 Q&A</div>
+        <p>当用户「没什么事做，空空的」时，通过 10 个节点引导用户进入一个熟悉的空间想象——门是开着的还是关着的？地板是什么颜色？有没有窗户？—— 用认知任务填充注意力空白。</p>
+        <span class="mode-tag">认知占位</span>
+      </div>
+
+      <div class="mode-card reflect">
+        <div class="mode-emoji">🌊</div>
+        <h3>情绪观察 · REFLECT</h3>
+        <div class="mode-time">90 秒 · 情绪外化 Q&A</div>
+        <p>当用户「情绪很满，说不清楚」时，先定位情绪和身体部位，再通过三段式观察——命名 → 外化 → 允许存在——引导用户观察情绪的形状、温度、变化，而不是与它对��。</p>
+        <span class="mode-tag">情绪觉察</span>
+      </div>
+
+      <div class="mode-card interrupt">
+        <div class="mode-emoji">⏸</div>
+        <h3>行为暂停 · INTERRUPT</h3>
+        <div class="mode-time">50 秒 · 按住 + 节律中断</div>
+        <p>当用户「快要动手了 / 已经开始了」时，要求用户按住屏幕上的按钮直到圆环填满（5 秒），通过物理动作强制打断自动化行为链条。之后进入短节奏干预。</p>
+        <span class="mode-tag">物理中断</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 结果反馈 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">结果反馈</div>
+    <h2 class="section-title">三种结果，无一失败</h2>
+    <p class="section-desc">无论冲动是上升、不变还是下降，每一种结果都被设计成积极的照顾体验。永远没有「失败」的结果。</p>
+
+    <div class="outcome-grid">
+      <div class="outcome-card relief">
+        <div class="o-icon">↓</div>
+        <h4>冲动下降 · RELIEF</h4>
+        <p>「你刚刚给自己留出了空间。」<br>冲动正在下降，你不需要立刻解决一切。</p>
+      </div>
+      <div class="outcome-card stable">
+        <div class="o-icon">→</div>
+        <h4>冲动不变 · STABLE</h4>
+        <p>「你停留住了这一刻。」<br>冲动没有下降也没关系，你已经完成了暂停。</p>
+      </div>
+      <div class="outcome-card surge">
+        <div class="o-icon">↑</div>
+        <h4>冲动变强 · SURGE</h4>
+        <p>「冲动变强了，但你仍然回到了这里。」<br>说明正在经历更强的窗口，可以再试一次更短的中断。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 语言规范 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">语言规范</div>
+    <h2 class="section-title">什么能说，什么不能说</h2>
+    <p class="section-desc">EatGuard 有一套严格的语言规范体系，确保每一段文案都在传递「照顾」而非「控制」。</p>
+
+    <div style="overflow-x:auto;">
+      <table class="forbidden-table">
+        <thead>
+          <tr>
+            <th>❌ 禁止使用</th>
+            <th>原因</th>
+            <th>✅ 推荐表达</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>忍住 / 撑住</td>
+            <td>暗示对抗，暗示可能失败</td>
+            <td class="ok">你给自己创造了一个暂停</td>
+          </tr>
+          <tr>
+            <td>控制 / 克制</td>
+            <td>控制框架，有失败的对立面</td>
+            <td class="ok">你在这里，这就够了</td>
+          </tr>
+          <tr>
+            <td>没控制住</td>
+            <td>直接定义失败</td>
+            <td class="ok">这次你选择了另一种照顾方式</td>
+          </tr>
+          <tr>
+            <td>你很努力了 / 下次加油</td>
+            <td>仍然在评判，只是换了方向</td>
+            <td class="ok">你刚刚照顾了自己</td>
+          </tr>
+          <tr>
+            <td>成功 X 次 / 失败 X 次</td>
+            <td>二元对立框架</td>
+            <td class="ok">这周你照顾了自己 X 次</td>
+          </tr>
+          <tr>
+            <td>计时页出现「吃/冲动/食物」</td>
+            <td>不强化不该有的行为</td>
+            <td class="ok">「走进一个你熟悉的地方，从门口开始。」</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="quote-block">
+      <p class="big-q">「有意识地吃，比无意识地压制更诚实。」</p>
+      <p class="big-q-author">—— EatGuard 降低伤害模式</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 数据追踪 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">数据追踪</div>
+    <h2 class="section-title">北极星指标</h2>
+    <p class="section-desc">不追踪「成功率」，不计算「失败次数」。EatGuard 用三个维度衡量用户照顾自己的旅程。</p>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">CCC</div>
+        <div class="stat-label">闭环完成率<br>完成完整干预流程的比例</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">EIC</div>
+        <div class="stat-label">有效干预率<br>干预后冲动强度下降的比例</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">↓X</div>
+        <div class="stat-label">平均下降值<br>冲动强度平均降低的分数</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 降低伤害模式 ════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">兜底机制</div>
+    <h2 class="section-title">降低伤害模式</h2>
+    <p class="section-desc">当用户已经决定要吃的时候，不是去阻止，而是帮用户「有意识地做选择」。</p>
+
+    <div class="harm-cards">
+      <div class="harm-card">
+        <div class="hc-icon">🍽️</div>
+        <h4>装盘吃</h4>
+        <p>把要吃的装进盘子，<br>坐下来有意识地吃</p>
+      </div>
+      <div class="harm-card">
+        <div class="hc-icon">⏱️</div>
+        <h4>10 分钟计时</h4>
+        <p>打开计时器，<br>10 分钟就停，设定边界</p>
+      </div>
+      <div class="harm-card">
+        <div class="hc-icon">🪥</div>
+        <h4>吃完复位</h4>
+        <p>吃完刷牙 / 洗脸 / 走 5 分钟，<br>以一个动作结束</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ Footer ════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="divider"></div>
+    <p>EatGuard · 微信小程序</p>
+    <p style="margin-top:4px;">照顾自己，不是控制自己。</p>
+    <p style="margin-top:12px;font-size:12px;opacity:0.6;">Language Guide v7.4 · 无评判优先级最高</p>
+  </div>
+</footer>
+
+</body>
+</html>
